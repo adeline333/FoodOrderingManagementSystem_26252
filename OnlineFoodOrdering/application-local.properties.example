@@ -1,0 +1,14 @@
+# Copy to application-local.properties in this same backend directory.
+# This file contains examples only. Never put real secrets in this example.
+# Fill in the ignored copy privately. Environment variables take precedence.
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/food_ordering_DB
+SPRING_DATASOURCE_USERNAME=postgres
+SPRING_DATASOURCE_PASSWORD=
+JWT_SECRET=
+EMAIL_USERNAME=
+EMAIL_PASSWORD=
+# Optional email APIs and Google OAuth credentials:
+RESEND_API_KEY=
+BREVO_API_KEY=
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret

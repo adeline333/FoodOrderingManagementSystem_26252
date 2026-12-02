@@ -119,13 +119,17 @@ cd FoodOrderingManagementSystem_26252
    ```bash
    cd OnlineFoodOrdering
    ```
-3. Update `src/main/resources/application.properties` with your PostgreSQL credentials:
-   ```properties
-   spring.datasource.url=jdbc:postgresql://localhost:5432/food_ordering_DB
-   spring.datasource.username=postgres
-   spring.datasource.password=your_password
-   jwt.secret=your_super_secret_jwt_key_at_least_256_bits_long
-   ```
+3. For local credentials, copy `OnlineFoodOrdering/application-local.properties.example` to `OnlineFoodOrdering/application-local.properties` (an empty local copy may already exist). Fill in the local copy privately. Git ignores this file, and it stays outside the built JAR. Spring Boot imports it when launched from the repository root or backend directory. If you use another working directory, set `SPRING_CONFIG_ADDITIONAL_LOCATION` to the absolute `file:` path of your local file.
+
+   Alternatively, set backend environment variables in your IDE run configuration or terminal. Environment variables override the local file. Keep real credentials out of tracked files:
+   - `SPRING_DATASOURCE_URL`: your JDBC PostgreSQL URL
+   - `SPRING_DATASOURCE_USERNAME`: your database username
+   - `SPRING_DATASOURCE_PASSWORD`: your database password (required)
+   - `JWT_SECRET`: a randomly generated secret with at least 32 bytes (required)
+   - `EMAIL_USERNAME`: your Gmail address or SMTP sender address
+   - `EMAIL_PASSWORD`: your Gmail app password for SMTP
+
+   Spring Boot reads these environment variables directly and imports the local properties file described above. A `.env` file is not automatically loaded by this backend. Never put secrets in frontend `VITE_*` variables, which are public in browser builds.
 4. Build and start the backend:
    ```bash
    ./mvnw spring-boot:run
@@ -181,3 +185,18 @@ The Entity Relationship Diagram (ERD) is located at:
 **Adeline Tuyizere**
 - **GitHub:** [@adeline333](https://github.com/adeline333)
 - **Repository:** [FoodOrderingManagementSystem_26252](https://github.com/adeline333/FoodOrderingManagementSystem_26252)
+
+## Credential exposure and rotation
+
+The repository history contains three distinct non-placeholder mail-password values, one database-password value, and one JWT signing-secret value. Some mail values may be obsolete; revoke any that are still active. Treat those credentials as compromised, including any reuse elsewhere. Removing them from the current files does not remove copies in Git history, existing builds, logs, or clones.
+
+1. In Google Account > Security > App passwords, revoke the exposed app password and generate a replacement. Do not share the replacement in chat or commit it.
+2. In Render > backend service > Environment, set `EMAIL_USERNAME` and `EMAIL_PASSWORD` privately. Save and redeploy after applying the code changes. If Brevo or Resend is configured, email uses those APIs before SMTP; set their replacement keys through `BREVO_API_KEY` or `RESEND_API_KEY` if those keys were exposed.
+3. Change the password for the affected PostgreSQL user with your database provider (or PostgreSQL administration tool), then update `SPRING_DATASOURCE_PASSWORD` in Render and your local IDE. Update any connection URLs that also embed the old password.
+4. Replace the historically exposed `JWT_SECRET` with a cryptographically random secret of at least 32 bytes and update Render and local configuration. Rotating this secret invalidates existing login tokens. Replace any exposed Google OAuth client secret in Google Cloud and update `GOOGLE_CLIENT_SECRET` too.
+5. Review Google account activity, mail-provider activity, database access, and hosting access logs for unexpected use. Check provider dashboards and GitHub secret-scanning alerts for exposures outside this checkout.
+6. After revocation, coordinate any Git history cleanup with collaborators. History rewriting requires a separate coordinated operation; it does not replace credential rotation.
+
+Seeded account password hashes and account details also exist in `DataSeeder.java` and `data.sql`. Reset or disable any deployed seeded accounts, especially administrators; remove any reused passwords from other accounts.
+
+Security limitation: this demo currently returns verification codes to the browser, logs some verification codes/reset links, supports skipping verification, and permits selecting an Admin role at registration. Do not treat the current demo authentication flow as production security. Password replacement alone does not address these issues.
