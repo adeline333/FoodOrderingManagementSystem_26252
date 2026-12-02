@@ -1,5 +1,7 @@
 # Food Ordering Management System
 
+> **Backend maintenance lockdown:** Application requests return HTTP 503 by default while security repairs are pending, including requests with existing login tokens. Only GET/HEAD `/health` and `/api/health` remain available. This takes effect only after the backend deploys this version. Set `APP_MAINTENANCE_ENABLED=true` in Render to keep the lock explicit; do not disable it until the authentication and authorization issues below are repaired and tested. If deployment is delayed or fails, suspend the backend service in Render to stop access immediately. The frontend will be unable to load data or sign users in during lockdown.
+
 ### [Click Here to Open the Live Demo](https://food-ordering-system-git-main-adelinetuyizere333-9455s-projects.vercel.app/)
 
 **Live Website:** https://food-ordering-system-git-main-adelinetuyizere333-9455s-projects.vercel.app/
